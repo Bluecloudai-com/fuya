@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FUYA waiting list
 
-## Getting Started
+FUYA is the money and feed advisor for livestock farmers. This Next.js app
+collects early-access signups and stores them in Supabase.
 
-First, run the development server:
+## Supabase setup
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in
+`.env.local` (the project already has these variable names in `.env`). The
+publishable key is used only for inserts; row-level security limits the
+anonymous database role to creating signup rows.
+
+Run this SQL in the Supabase SQL Editor:
+
+```sql
+create table if not exists public.waitlist_signups (
+	id uuid primary key default gen_random_uuid(),
+	first_name text not null,
+	last_name text not null,
+	email_address text not null unique,
+	created_at timestamptz not null default now()
+);
+
+alter table public.waitlist_signups enable row level security;
+grant insert on table public.waitlist_signups to anon;
+
+create policy "Allow public waitlist signups"
+	on public.waitlist_signups
+	for insert
+	to anon
+	with check (true);
+```
+
+The form submits to `/api/waitlist`, where input is validated before it is
+inserted into `public.waitlist_signups`. Duplicate email addresses receive a
+friendly response. Never put a Supabase secret or service-role key in a
+`NEXT_PUBLIC_` variable.
+
+## Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000).
