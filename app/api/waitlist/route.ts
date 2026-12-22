@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { error } = await supabase.from("waitlist_signups").insert({
+  const { error } = await supabase.from("fuya").insert({
     first_name: body.first_name.trim(),
     last_name: body.last_name.trim(),
     email_address: body.email_address.trim().toLowerCase(),

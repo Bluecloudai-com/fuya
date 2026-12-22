@@ -13,7 +13,7 @@ anonymous database role to creating signup rows.
 Run this SQL in the Supabase SQL Editor:
 
 ```sql
-create table if not exists public.waitlist_signups (
+create table if not exists public.fuya (
 	id uuid primary key default gen_random_uuid(),
 	first_name text not null,
 	last_name text not null,
@@ -21,18 +21,18 @@ create table if not exists public.waitlist_signups (
 	created_at timestamptz not null default now()
 );
 
-alter table public.waitlist_signups enable row level security;
-grant insert on table public.waitlist_signups to anon;
+alter table public.fuya enable row level security;
+grant insert on table public.fuya to anon;
 
 create policy "Allow public waitlist signups"
-	on public.waitlist_signups
+	on public.fuya
 	for insert
 	to anon
 	with check (true);
 ```
 
 The form submits to `/api/waitlist`, where input is validated before it is
-inserted into `public.waitlist_signups`. Duplicate email addresses receive a
+inserted into `public.fuya`. Duplicate email addresses receive a
 friendly response. Never put a Supabase secret or service-role key in a
 `NEXT_PUBLIC_` variable.
 
